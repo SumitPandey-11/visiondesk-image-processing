@@ -1,0 +1,78 @@
+{% extends 'base.html' %}{% load static %}{% block content %}
+        
+        <section class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Processing History</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">View and manage previously processed images.</p>
+        </section>
+
+        
+        <form method="get" id="history-filter" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          <label class="flex-1 max-w-md flex flex-col gap-1">
+            <span class="sr-only">Search image filenames</span>
+            <input id="history-search" name="q" value="{{ query }}" type="search" placeholder="Search by image filename..." class="px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by operation">
+            <button type="button" data-filter="" class="filter-btn px-3 py-2 rounded-md bg-light-primary-container text-light-on-primary-container border border-light-primary font-label text-label-md">
+              <span>All Operations</span>
+            </button>
+            <button type="button" data-filter="detection" class="filter-btn px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-md">
+              <span>Object Detection</span>
+            </button>
+            <button type="button" data-filter="processing" class="filter-btn px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-md">
+              <span>Image Processing</span>
+            </button>
+          </div>
+        <input type="hidden" name="operation" id="operation-filter" value="{{ operation }}"><button class="px-3 py-2 rounded-md border border-light-outline-variant" type="submit">Search</button></form>
+
+        
+        <div id="history-alert" hidden role="status" class="flex items-center justify-between gap-4 px-4 py-3 rounded-md bg-success-container text-on-success-container border border-success">
+          <span class="font-body text-body-md">Processing record deleted successfully.</span>
+          <button id="history-alert-dismiss" type="button" class="font-label text-label-sm underline"><span>Dismiss</span></button>
+        </div>
+
+        
+        <section id="history-table-wrap" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[820px]">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Image Preview</span></th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Image Name</span></th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Operation</span></th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Detected Objects</span></th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Object Count</span></th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Processing Date</span></th>
+                <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right"><span>Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-light-outline-variant">{% for record in page %}<tr class="hover:bg-light-surface-container-low">
+<td class="px-4 py-3"><img class="w-16 h-12 object-cover rounded-sm border border-light-outline-variant" src="{% url 'record_image' record.pk 'result' %}" alt="{{ record.original_filename }} thumbnail"></td>
+<td class="px-4 py-3 font-mono text-mono-sm">{{ record.original_filename }}</td><td class="px-4 py-3 text-body-md">{{ record.get_operation_display }}</td>
+<td class="px-4 py-3 text-body-sm">{% for name in record.category_counts %}{{ name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+<td class="px-4 py-3 text-body-md">{% if record.operation == 'detection' %}{{ record.object_count }}{% else %}—{% endif %}</td><td class="px-4 py-3 text-body-sm">{{ record.created_at|date:'Y-m-d H:i' }}</td>
+<td class="px-4 py-3"><div class="inline-flex gap-3 text-label-md"><a class="text-light-primary hover:underline" href="{% url 'history_detail' record.pk %}">View</a>
+<a class="hover:underline" href="{% url 'download' record.pk %}">Download</a><button type="button" class="delete-row-btn text-light-error hover:underline" data-delete-url="{% url 'delete_record' record.pk %}">Delete</button></div></td></tr>
+{% empty %}<tr><td colspan="7" class="px-4 py-6">No processing records available.</td></tr>{% endfor %}</tbody>
+          </table>
+        </section>
+
+        
+        <section id="history-empty" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-10 text-center">
+          <p class="font-body text-body-md text-light-on-surface-variant">No processing records available.</p>
+        </section>
+      <nav aria-label="Pagination" class="flex gap-4 text-body-md">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ query|urlencode }}&operation={{ operation|urlencode }}">Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ query|urlencode }}&operation={{ operation|urlencode }}">Next</a>{% endif %}</nav>{% endblock %}{% block dialog %}<div id="delete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" class="fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg max-w-md w-full p-6 flex flex-col gap-4">
+      <div class="flex flex-col gap-1.5">
+        <h2 id="delete-modal-title" class="font-headline text-headline-md text-light-on-surface">Delete Record</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Are you sure you want to delete this processing record?</p>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-light-outline-variant">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">
+          <span>Cancel</span>
+        </button>
+        <form id="delete-form" method="post">{% csrf_token %}<button id="modal-confirm" type="submit" class="px-4 py-2 rounded-md bg-light-error text-light-on-error border border-light-error font-label text-label-md hover:opacity-90">
+          <span>Delete</span>
+        </button></form>
+      </div>
+    </div>
+  </div>{% endblock %}{% block scripts %}<script src="{% static 'js/history.js' %}"></script>{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}{% load static %}{% block content %}<div id="processing-app" class="contents" data-upload-url="{% url 'upload_processing' %}" data-apply-url="{% url 'apply_processing' 0 %}" data-reset-url="{% url 'reset_processing' 0 %}" data-save-url="{% url 'save_processing' 0 %}">
+        
+        <section class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Image Processing</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Apply basic image transformations and enhancements.</p>
+        </section>
+
+        
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-light-on-surface">Source Image: <span class="font-mono text-mono-sm"><span class="source-filename">No image selected</span></span></span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Supported file formats: JPG, JPEG and PNG</span>
+          </div>
+          <label class="cursor-pointer inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+            <span>Browse Image</span>
+            <input id="processing-file" type="file" accept=".jpg,.jpeg,.png" class="sr-only">
+          </label>
+        </section>
+
+        
+        <div id="proc-status" hidden role="status" class="flex items-center justify-between gap-4 px-4 py-3 rounded-md bg-success-container text-on-success-container border border-success">
+          <span id="proc-status-text" class="font-body text-body-md">Image processed successfully.</span>
+          <button id="proc-dismiss" type="button" class="font-label text-label-sm underline"><span>Dismiss</span></button>
+        </div>
+
+        
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <div class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col gap-5">
+            <h2 class="font-title text-title-md text-light-on-surface border-b border-light-outline-variant pb-3">Processing Controls</h2>
+
+            
+            <div class="flex items-center justify-between">
+              <label for="ctrl-grayscale" class="font-label text-label-md text-light-on-surface"><span>Grayscale</span></label>
+              <input id="ctrl-grayscale" type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            </div>
+
+            
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="ctrl-brightness" class="font-label text-label-md text-light-on-surface"><span>Brightness</span></label>
+                <span id="val-brightness" class="font-mono text-mono-sm text-light-primary tabular-nums">100%</span>
+              </div>
+              <input id="ctrl-brightness" type="range" min="50" max="150" step="5" value="100" class="w-full accent-light-primary">
+            </div>
+
+            
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="ctrl-contrast" class="font-label text-label-md text-light-on-surface"><span>Contrast</span></label>
+                <span id="val-contrast" class="font-mono text-mono-sm text-light-primary tabular-nums">100%</span>
+              </div>
+              <input id="ctrl-contrast" type="range" min="50" max="150" step="5" value="100" class="w-full accent-light-primary">
+            </div>
+
+            
+            <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+              <span class="font-label text-label-md text-light-on-surface">Resize</span>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Width (px)</span>
+                  <input id="ctrl-width" type="number" value="" min="1" class="px-2.5 py-1.5 rounded-md border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Height (px)</span>
+                  <input id="ctrl-height" type="number" value="" min="1" class="px-2.5 py-1.5 rounded-md border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+                </label>
+              </div>
+              <label class="inline-flex items-center gap-2 mt-1">
+                <input id="ctrl-aspect" type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-sm text-light-on-surface">Maintain aspect ratio</span>
+              </label>
+            </div>
+
+            
+            <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <label for="ctrl-rotation" class="font-label text-label-md text-light-on-surface"><span>Rotation</span></label>
+                <span id="val-rotation" class="font-mono text-mono-sm text-light-primary tabular-nums">0 deg</span>
+              </div>
+              <input id="ctrl-rotation" type="number" min="-180" max="180" step="1" value="0" class="w-full accent-light-primary">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-rotate-left" type="button" class="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+                  <span>Rotate Left</span>
+                </button>
+                <button id="btn-rotate-right" type="button" class="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+                  <span>Rotate Right</span>
+                </button>
+              </div>
+            </div>
+
+            
+            <div class="flex flex-col gap-1.5 pt-2 border-t border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <label for="ctrl-blur" class="font-label text-label-md text-light-on-surface"><span>Blur</span></label>
+                <span id="val-blur" class="font-mono text-mono-sm text-light-primary tabular-nums">0 px</span>
+              </div>
+              <input id="ctrl-blur" type="range" min="0" max="10" step="1" value="0" class="w-full accent-light-primary">
+            </div>
+
+            
+            <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+              <label for="ctrl-edge" class="font-label text-label-md text-light-on-surface"><span>Edge Detection</span></label>
+              <input id="ctrl-edge" type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            </div>
+
+            
+            <div class="flex flex-col gap-2 pt-3 border-t border-light-outline-variant">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-apply" type="button" class="px-3 py-2 rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+                  <span>Apply Changes</span>
+                </button>
+                <button id="btn-reset" type="button" class="px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low whitespace-nowrap">
+                  <span>Reset Image</span>
+                </button>
+              </div>
+              <button id="btn-save-history" type="button" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">
+                <span>Save to History</span>
+              </button>
+              <button id="btn-download" type="button" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">
+                <span>Download Processed Image</span>
+              </button>
+            </div>
+          </div>
+
+          
+          <div class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col gap-4">
+            <h2 class="font-title text-title-md text-light-on-surface border-b border-light-outline-variant pb-3">Image Preview</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-light-on-surface">Original Image</span>
+                <div class="border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
+                  <img id="original-preview" hidden alt="Original image" class="w-full h-auto block">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-mono-sm text-light-on-surface-variant">
+                  <span><span class="source-filename">No image selected</span></span>
+                  <span id="original-dims">—</span>
+                </div>
+              </div>
+
+              
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-light-on-surface">Processed Image</span>
+                <div class="border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
+                  <img id="processed-preview" hidden alt="Processed image" class="w-full h-auto block transition-transform duration-state-change">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-mono-sm text-light-on-surface-variant">
+                  <span><span id="result-filename">No result</span></span>
+                  <span id="processed-dims">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>{% endblock %}{% block scripts %}<script src="{% static 'js/processing.js' %}"></script>{% endblock %}

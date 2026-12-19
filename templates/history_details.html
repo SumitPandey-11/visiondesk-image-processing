@@ -1,0 +1,86 @@
+{% extends 'base.html' %}{% load static %}{% block content %}
+        
+        <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <a href="{% url 'history' %}" class="font-label text-label-md text-light-primary hover:underline self-start">
+              <span>Back to Processing History</span>
+            </a>
+            <h1 class="font-headline text-headline-lg text-light-on-surface font-mono">{{ record.original_filename }}</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Processed on {{ record.created_at|date:'Y-m-d H:i:s' }}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'download' record.pk %}"  class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md hover:opacity-90">Download Image</a>
+            {% if record.operation == 'detection' %}<a href="{% url 'export_csv' record.pk %}"  class="px-4 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Export CSV</a>{% endif %}
+            {% if record.operation == 'detection' %}<a href="{% url 'export_json' record.pk %}"  class="px-4 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Export JSON</a>{% endif %}
+          </div>
+        </section>
+
+        
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Operation Applied</span>
+            <span class="font-body text-body-md text-light-on-surface">{{ record.get_operation_display }}{% if record.model_name %} ({{ record.model_name }}){% endif %}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Configuration</span>
+            <span class="font-mono text-mono-sm text-light-on-surface">{% if record.operation == 'detection' %}Confidence Threshold: {% widthratio record.confidence_threshold 1 100 %}%{% else %}{{ record.parameters|length }} processing settings{% endif %}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Dimensions &amp; Format</span>
+            <span class="font-mono text-mono-sm text-light-on-surface">{{ record.original_width }} x {{ record.original_height }} px | {{ record.original_format }} → {{ record.result_width }} x {{ record.result_height }} px | PNG</span>
+          </div>
+        </section>
+
+        
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-on-surface">Original Image</span>
+            <div class="border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
+              <img src="{% url 'record_image' record.pk 'original' %}" alt="Original street crosswalk image" class="w-full h-auto block">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-on-surface">Result Image</span>
+            <div class="relative border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
+              <img src="{% url 'record_image' record.pk 'result' %}" alt="Detection result with bounding boxes" class="w-full h-auto block">
+              
+            </div>
+          </div>
+        </section>
+
+        
+        <p class="text-body-md">Processing duration: {{ record.duration|floatformat:3 }} seconds{% if record.operation == 'detection' %} · Total objects: {{ record.object_count }} · Average confidence: {{ record.confidence_percent|default_if_none:'Unavailable' }}{% if record.average_confidence != None %}%{% endif %}{% endif %}</p>{% if record.operation == 'detection' %}<section class="flex flex-col gap-6">
+          <div class="flex flex-col gap-3">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Category-Wise Counts</h2>
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Object Category</span></th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right"><span>Count</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">{% for name, count in record.category_counts.items %}<tr><td class="px-4 py-2.5 text-body-md">{{ name }}</td><td class="px-4 py-2.5 text-right font-mono text-mono-sm">{{ count }}</td></tr>{% empty %}<tr><td colspan="2" class="px-4 py-3">No objects detected.</td></tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Detected Objects &amp; Confidence Scores</h2>
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>ID</span></th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Object Name</span></th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right"><span>Confidence Score</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">{% for item in record.detections %}<tr><td class="px-4 py-2.5 font-mono text-mono-sm">{{ item.id }}</td><td class="px-4 py-2.5 text-body-md">{{ item.name }}</td><td class="px-4 py-2.5 text-right font-mono text-mono-sm">{% widthratio item.confidence 1 100 %}%</td></tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      {% else %}<section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5"><h2 class="text-headline-md">Applied Transformations</h2><dl class="grid grid-cols-2 gap-3 mt-4">{% for name, value in record.parameters.items %}<dt>{{ name|title }}</dt><dd>{{ value }}</dd>{% empty %}<dt>Original image</dt><dd>No transformations</dd>{% endfor %}</dl></section>{% endif %}{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}{% load static %}{% block content %}
+        
+        <section class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Dashboard</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Upload, process and detect objects in your images.</p>
+        </section>
+
+        
+        <section aria-label="Summary Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-2">
+            <header>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Images Processed</p>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">{{ images_processed }}</p>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-2">
+            <header>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Objects Detected</p>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">{{ objects_detected }}</p>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-2">
+            <header>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Detection Sessions</p>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">{{ detection_sessions }}</p>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-2">
+            <header>
+              <p class="font-label text-label-sm text-light-on-surface-variant">History Records</p>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">{{ history_records }}</p>
+            </div>
+          </article>
+        </section>
+
+        
+        <section aria-label="Core Workflows" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5">
+            <header class="flex flex-col gap-1.5">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Object Detection</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Detect and identify objects using a pretrained computer vision model.</p>
+            </header>
+            <footer>
+              <a href="{% url 'detection' %}" class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+                <span>Start Detection</span>
+              </a>
+            </footer>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5">
+            <header class="flex flex-col gap-1.5">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Image Processing</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Apply image transformations and enhancements.</p>
+            </header>
+            <footer>
+              <a href="{% url 'processing' %}" class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+                <span>Process Image</span>
+              </a>
+            </footer>
+          </article>
+        </section>
+
+        
+        <section aria-label="Recent Activity" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Recent Activity</h2>
+            <a href="{% url 'history' %}" class="inline-flex items-center justify-center px-3 py-1.5 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span>View History</span>
+            </a>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Image Name</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Operation</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Objects Detected</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Date and Time</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right"><span>Action</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">{% for record in recent %}<tr class="hover:bg-light-surface-container-low">
+<td class="px-4 py-3 font-mono text-mono-sm">{{ record.original_filename }}</td><td class="px-4 py-3 text-body-md">{{ record.get_operation_display }}</td>
+<td class="px-4 py-3 text-body-md">{% if record.operation == 'detection' %}{{ record.object_count }}{% else %}—{% endif %}</td>
+<td class="px-4 py-3 text-body-sm">{{ record.created_at|date:'Y-m-d H:i' }}</td>
+<td class="px-4 py-3 text-right"><a class="text-light-primary hover:underline" href="{% url 'history_detail' record.pk %}">View</a></td></tr>
+{% empty %}<tr><td colspan="5" class="px-4 py-6 text-body-md">No processing records available.</td></tr>{% endfor %}</tbody>
+            </table>
+          </div>
+        </section>
+      {% endblock %}

@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — VisionDesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b3785b72324c5be1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#2F5D8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8F0F8',
+        'light-on-primary-container': '#103252',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F4F6F9',
+        'light-on-background': '#0F213A',
+        'light-surface': '#F4F6F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E8EDF3',
+        'light-on-surface': '#0F213A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#DCE2EA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '220px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Fixed-Width Left Sidebar (220px) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between min-h-[1024px] -translate-x-full lg:translate-x-0 lg:static transition-transform duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">VisionDesk</div>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Image Processing &amp; Detection</p>
+          </div>
+          <button id="sidebar-close" type="button" class="lg:hidden font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface px-2 py-1 border border-light-outline-variant rounded-md">
+            <span data-design-text-token="label-sm">Close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" aria-current="page" class="px-3 py-2 rounded-md bg-light-primary-container text-light-on-primary-container border border-light-primary font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="../object-detection/ObjectDetection.html" class="px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Object Detection</span>
+          </a>
+          <a href="../image-processing/ImageProcessing.html" class="px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Image Processing</span>
+          </a>
+          <a href="../processing-history/ProcessingHistory.html" class="px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Processing History</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-5 border-t border-light-outline-variant">
+        <p class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Version 1.0</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Python Computer Vision Application</p>
+      </div>
+    </aside>
+
+    <!-- Flexible Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-open" type="button" class="lg:hidden px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md">
+            <span data-design-text-token="label-md">Menu</span>
+          </button>
+          <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Dashboard</span>
+        </div>
+        <div class="px-3 py-1 rounded-md bg-success-container text-on-success-container border border-success font-label text-label-sm" role="status">
+          <span data-design-text-token="label-sm">Model Ready</span>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full mx-auto flex flex-col gap-6">
+        <!-- Page Heading -->
+        <section class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Dashboard</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Upload, process and detect objects in your images.</p>
+        </section>
+
+        <!-- Four Compact Summary Cards -->
+        <section aria-label="Summary Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-2">
+            <header>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Images Processed</p>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">48</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-2">
+            <header>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Objects Detected</p>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">312</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-2">
+            <header>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Detection Sessions</p>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">29</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-2">
+            <header>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">History Records</p>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">48</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Two Feature Panels -->
+        <section aria-label="Core Workflows" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5">
+            <header class="flex flex-col gap-1.5">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Object Detection</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Detect and identify objects using a pretrained computer vision model.</p>
+            </header>
+            <footer>
+              <a href="../object-detection/ObjectDetection.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Start Detection</span>
+              </a>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5">
+            <header class="flex flex-col gap-1.5">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Image Processing</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Apply image transformations and enhancements.</p>
+            </header>
+            <footer>
+              <a href="../image-processing/ImageProcessing.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Process Image</span>
+              </a>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Recent Activity Table -->
+        <section aria-label="Recent Activity" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Recent Activity</h2>
+            <a href="../processing-history/ProcessingHistory.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-3 py-1.5 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-md">View History</span>
+            </a>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Image Name</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Operation</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Objects Detected</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Date and Time</span></th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Action</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">street_crosswalk.jpg</span></td>
+                  <td class="px-4 py-3 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Object Detection</span></td>
+                  <td class="px-4 py-3 font-body text-body-md text-light-on-surface tabular-nums"><span data-design-text-token="body-md">11</span></td>
+                  <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant tabular-nums"><span data-design-text-token="body-sm">2026-12-18 09:42</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="../history-details/HistoryDetails.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="font-label text-label-md text-light-primary hover:underline"><span data-design-text-token="label-md">View</span></a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">office_desk.jpg</span></td>
+                  <td class="px-4 py-3 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Image Processing</span></td>
+                  <td class="px-4 py-3 font-body text-body-md text-light-on-surface-variant tabular-nums"><span data-design-text-token="body-md">—</span></td>
+                  <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant tabular-nums"><span data-design-text-token="body-sm">2026-12-18 09:18</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="../history-details/HistoryDetails.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="font-label text-label-md text-light-primary hover:underline"><span data-design-text-token="label-md">View</span></a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">park_bench.jpg</span></td>
+                  <td class="px-4 py-3 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Object Detection</span></td>
+                  <td class="px-4 py-3 font-body text-body-md text-light-on-surface tabular-nums"><span data-design-text-token="body-md">6</span></td>
+                  <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant tabular-nums"><span data-design-text-token="body-sm">2026-12-17 17:05</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="../history-details/HistoryDetails.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="font-label text-label-md text-light-primary hover:underline"><span data-design-text-token="label-md">View</span></a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">office_desk.jpg</span></td>
+                  <td class="px-4 py-3 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Object Detection</span></td>
+                  <td class="px-4 py-3 font-body text-body-md text-light-on-surface tabular-nums"><span data-design-text-token="body-md">7</span></td>
+                  <td class="px-4 py-3 font-body text-body-sm text-light-on-surface-variant tabular-nums"><span data-design-text-token="body-sm">2026-12-17 14:29</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="../history-details/HistoryDetails.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="font-label text-label-md text-light-primary hover:underline"><span data-design-text-token="label-md">View</span></a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      var openBtn = document.getElementById('sidebar-open');
+      var closeBtn = document.getElementById('sidebar-close');
+
+      function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      if (openBtn) openBtn.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+    })();
+  </script>
+
+
+</body></html>

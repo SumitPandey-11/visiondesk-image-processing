@@ -1,0 +1,405 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Processing — VisionDesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b3785b72324c5be1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#2F5D8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8F0F8',
+        'light-on-primary-container': '#103252',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F4F6F9',
+        'light-on-background': '#0F213A',
+        'light-surface': '#F4F6F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E8EDF3',
+        'light-on-surface': '#0F213A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#DCE2EA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '220px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Fixed-Width Left Sidebar (220px) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between min-h-[1024px] -translate-x-full lg:translate-x-0 lg:static transition-transform duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">VisionDesk</div>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Image Processing &amp; Detection</p>
+          </div>
+          <button id="sidebar-close" type="button" class="lg:hidden font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface px-2 py-1 border border-light-outline-variant rounded-md">
+            <span data-design-text-token="label-sm">Close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="../object-detection/ObjectDetection.html" class="px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Object Detection</span>
+          </a>
+          <a href="../image-processing/ImageProcessing.html" aria-current="page" class="px-3 py-2 rounded-md bg-light-primary-container text-light-on-primary-container border border-light-primary font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Image Processing</span>
+          </a>
+          <a href="../processing-history/ProcessingHistory.html" class="px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Processing History</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-5 border-t border-light-outline-variant">
+        <p class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Version 1.0</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Python Computer Vision Application</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-open" type="button" class="lg:hidden px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md">
+            <span data-design-text-token="label-md">Menu</span>
+          </button>
+          <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Image Processing</span>
+        </div>
+        <div class="px-3 py-1 rounded-md bg-success-container text-on-success-container border border-success font-label text-label-sm" role="status">
+          <span data-design-text-token="label-sm">Model Ready</span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-6xl w-full mx-auto flex flex-col gap-6">
+        <!-- Page Heading -->
+        <section class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Image Processing</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Apply basic image transformations and enhancements.</p>
+        </section>
+
+        <!-- Image Upload Area -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Source Image: <span class="font-mono text-mono-sm">office_desk.jpg</span></span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Supported file formats: JPG, JPEG and PNG</span>
+          </div>
+          <label data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="cursor-pointer inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+            <span data-design-text-token="label-md">Browse Image</span>
+            <input type="file" accept=".jpg,.jpeg,.png" class="sr-only">
+          </label>
+        </section>
+
+        <!-- Inline Status Message -->
+        <div id="proc-status" role="status" class="flex items-center justify-between gap-4 px-4 py-3 rounded-md bg-success-container text-on-success-container border border-success">
+          <span id="proc-status-text" class="font-body text-body-md" data-design-text-token="body-md">Image processed successfully.</span>
+          <button id="proc-dismiss" type="button" class="font-label text-label-sm underline"><span data-design-text-token="label-sm">Dismiss</span></button>
+        </div>
+
+        <!-- Two-Column Workspace -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Processing Controls -->
+          <div class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col gap-5">
+            <h2 class="font-title text-title-md text-light-on-surface border-b border-light-outline-variant pb-3" data-design-text-token="title-md">Processing Controls</h2>
+
+            <!-- Grayscale -->
+            <div class="flex items-center justify-between">
+              <label for="ctrl-grayscale" class="font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Grayscale</span></label>
+              <input id="ctrl-grayscale" type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            </div>
+
+            <!-- Brightness -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="ctrl-brightness" class="font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Brightness</span></label>
+                <span id="val-brightness" class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">100%</span>
+              </div>
+              <input id="ctrl-brightness" type="range" min="50" max="150" step="5" value="100" class="w-full accent-light-primary">
+            </div>
+
+            <!-- Contrast -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="ctrl-contrast" class="font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Contrast</span></label>
+                <span id="val-contrast" class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">100%</span>
+              </div>
+              <input id="ctrl-contrast" type="range" min="50" max="150" step="5" value="100" class="w-full accent-light-primary">
+            </div>
+
+            <!-- Resize -->
+            <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Resize</span>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Width (px)</span>
+                  <input id="ctrl-width" type="number" value="1280" class="px-2.5 py-1.5 rounded-md border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Height (px)</span>
+                  <input id="ctrl-height" type="number" value="960" class="px-2.5 py-1.5 rounded-md border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+                </label>
+              </div>
+              <label class="inline-flex items-center gap-2 mt-1">
+                <input id="ctrl-aspect" type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Maintain aspect ratio</span>
+              </label>
+            </div>
+
+            <!-- Rotation -->
+            <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <label for="ctrl-rotation" class="font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Rotation</span></label>
+                <span id="val-rotation" class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">0 deg</span>
+              </div>
+              <input id="ctrl-rotation" type="range" min="-180" max="180" step="15" value="0" class="w-full accent-light-primary">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-rotate-left" type="button" class="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+                  <span data-design-text-token="label-sm">Rotate Left</span>
+                </button>
+                <button id="btn-rotate-right" type="button" class="px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+                  <span data-design-text-token="label-sm">Rotate Right</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Blur -->
+            <div class="flex flex-col gap-1.5 pt-2 border-t border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <label for="ctrl-blur" class="font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Blur</span></label>
+                <span id="val-blur" class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">0 px</span>
+              </div>
+              <input id="ctrl-blur" type="range" min="0" max="10" step="1" value="0" class="w-full accent-light-primary">
+            </div>
+
+            <!-- Edge Detection -->
+            <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+              <label for="ctrl-edge" class="font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Edge Detection</span></label>
+              <input id="ctrl-edge" type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-2 pt-3 border-t border-light-outline-variant">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-apply" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-3 py-2 rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Apply Changes</span>
+                </button>
+                <button id="btn-reset" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Reset Image</span>
+                </button>
+              </div>
+              <button id="btn-save-history" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-sm">Save to History</span>
+              </button>
+              <button id="btn-download" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full px-3 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-sm">Download Processed Image</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Image Preview -->
+          <div class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col gap-4">
+            <h2 class="font-title text-title-md text-light-on-surface border-b border-light-outline-variant pb-3" data-design-text-token="title-md">Image Preview</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Original Image -->
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Original Image</span>
+                <div class="border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOIoET71fj_QNTqoKvVIJrn82RxRP3dJKR4g1X3apuZV8hHde93KDZTiUSFQkT4w7CQcfJN_NfxAYWO-xZd3uMxT2kDHmD-SPJTKFpK8YPTiNrknA7ctU0MwryjSr2jDklL0zFTons0OFY-c36mpl5bOm42hLU0SMg7AtU7a6T5MvV3nVXd1RrN3F8HVfTIVBOnTgjP8wgoOv29SHQ2SLl6GQlR14q6lWhV7cyxxtguzKaQF0" alt="Original office desk image" class="w-full h-auto block" data-stitch-original-src="2cab9705d82ac720===../../images/office_desk.jpg">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-mono-sm text-light-on-surface-variant">
+                  <span data-design-text-token="mono-sm">office_desk.jpg</span>
+                  <span data-design-text-token="mono-sm">1280 x 960 px | JPG</span>
+                </div>
+              </div>
+
+              <!-- Processed Image -->
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Processed Image</span>
+                <div class="border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
+                  <img id="processed-preview" src="https://lh3.googleusercontent.com/aida/ALJJyrDOIoET71fj_QNTqoKvVIJrn82RxRP3dJKR4g1X3apuZV8hHde93KDZTiUSFQkT4w7CQcfJN_NfxAYWO-xZd3uMxT2kDHmD-SPJTKFpK8YPTiNrknA7ctU0MwryjSr2jDklL0zFTons0OFY-c36mpl5bOm42hLU0SMg7AtU7a6T5MvV3nVXd1RrN3F8HVfTIVBOnTgjP8wgoOv29SHQ2SLl6GQlR14q6lWhV7cyxxtguzKaQF0" alt="Processed office desk preview" class="w-full h-auto block transition-transform duration-state-change" data-stitch-original-src="2cab9705d82ac720===../../images/office_desk.jpg">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-mono-sm text-light-on-surface-variant">
+                  <span data-design-text-token="mono-sm">office_desk_processed.jpg</span>
+                  <span id="processed-dims" data-design-text-token="mono-sm">1280 x 960 px | JPG</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      var openBtn = document.getElementById('sidebar-open');
+      var closeBtn = document.getElementById('sidebar-close');
+      if (openBtn) openBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); });
+      if (closeBtn) closeBtn.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      if (backdrop) backdrop.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+
+      var grayscale = document.getElementById('ctrl-grayscale');
+      var brightness = document.getElementById('ctrl-brightness');
+      var contrast = document.getElementById('ctrl-contrast');
+      var rotation = document.getElementById('ctrl-rotation');
+      var blur = document.getElementById('ctrl-blur');
+      var edge = document.getElementById('ctrl-edge');
+      var widthIn = document.getElementById('ctrl-width');
+      var heightIn = document.getElementById('ctrl-height');
+      var aspectChk = document.getElementById('ctrl-aspect');
+
+      var valB = document.getElementById('val-brightness');
+      var valC = document.getElementById('val-contrast');
+      var valR = document.getElementById('val-rotation');
+      var valBlur = document.getElementById('val-blur');
+      var preview = document.getElementById('processed-preview');
+      var dimsLabel = document.getElementById('processed-dims');
+      var statusBox = document.getElementById('proc-status');
+      var statusText = document.getElementById('proc-status-text');
+
+      function updatePreview() {
+        valB.textContent = brightness.value + '%';
+        valC.textContent = contrast.value + '%';
+        valR.textContent = rotation.value + ' deg';
+        valBlur.textContent = blur.value + ' px';
+
+        var filters = [
+          'grayscale(' + (grayscale.checked ? 100 : 0) + '%)',
+          'brightness(' + brightness.value + '%)',
+          'contrast(' + (edge.checked ? 220 : contrast.value) + '%)',
+          'blur(' + blur.value + 'px)'
+        ];
+        if (edge.checked) filters.push('invert(100%)');
+        preview.style.filter = filters.join(' ');
+        preview.style.transform = 'rotate(' + rotation.value + 'deg)';
+        dimsLabel.textContent = widthIn.value + ' x ' + heightIn.value + ' px | JPG';
+      }
+
+      [grayscale, brightness, contrast, rotation, blur, edge].forEach(function (el) {
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
+      });
+
+      widthIn.addEventListener('input', function () {
+        if (aspectChk.checked && widthIn.value) {
+          heightIn.value = Math.round(parseInt(widthIn.value, 10) * 0.75);
+        }
+        updatePreview();
+      });
+
+      document.getElementById('btn-rotate-left').addEventListener('click', function () {
+        rotation.value = Math.max(-180, parseInt(rotation.value, 10) - 90);
+        updatePreview();
+      });
+      document.getElementById('btn-rotate-right').addEventListener('click', function () {
+        rotation.value = Math.min(180, parseInt(rotation.value, 10) + 90);
+        updatePreview();
+      });
+
+      document.getElementById('btn-apply').addEventListener('click', function () {
+        updatePreview();
+        statusText.textContent = 'Image processed successfully.';
+        statusBox.hidden = false;
+      });
+      document.getElementById('btn-save-history').addEventListener('click', function () {
+        statusText.textContent = 'Image processed successfully. Record saved to Processing History.';
+        statusBox.hidden = false;
+      });
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        grayscale.checked = false;
+        edge.checked = false;
+        brightness.value = '100';
+        contrast.value = '100';
+        rotation.value = '0';
+        blur.value = '0';
+        widthIn.value = '1280';
+        heightIn.value = '960';
+        updatePreview();
+      });
+      document.getElementById('proc-dismiss').addEventListener('click', function () {
+        statusBox.hidden = true;
+      });
+    })();
+  </script>
+
+
+</body></html>

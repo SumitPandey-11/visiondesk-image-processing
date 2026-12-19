@@ -1,0 +1,12 @@
+{% load static %}<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page_title }} — VisionDesk</title><link rel="stylesheet" href="{% static 'css/main.css' %}">
+<style>[hidden]{display:none!important}button:disabled{opacity:.5;cursor:wait}img{max-width:100%}body{font-family:Inter,Arial,sans-serif}</style>
+</head><body class="bg-light-surface text-light-on-surface font-body antialiased">
+<div class="min-h-screen flex flex-col lg:flex-row bg-light-surface">
+<div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-30 hidden lg:hidden" aria-hidden="true"></div>
+{% include 'includes/sidebar.html' %}<div class="flex-1 min-w-0 flex flex-col">{% include 'includes/header.html' %}
+<main class="flex-1 p-6 lg:p-8 max-w-6xl w-full mx-auto flex flex-col gap-6">
+{% include 'includes/messages.html' %}<div hidden>{% csrf_token %}</div>{% block content %}{% endblock %}</main></div></div>
+{% block dialog %}{% endblock %}<script src="{% static 'js/main.js' %}"></script>{% block scripts %}{% endblock %}
+</body></html>

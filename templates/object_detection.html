@@ -1,0 +1,195 @@
+{% extends 'base.html' %}{% load static %}{% block content %}<div id="detection-app" class="contents" data-run-url="{% url 'run_detection' %}" data-model-url="{% url 'model_status' %}">
+        
+        <section class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Object Detection</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Upload images and identify objects using a pretrained detection model.</p>
+        </section>
+
+        
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          
+          <div class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-3">
+              <h2 class="font-title text-title-md text-light-on-surface">Upload Images</h2>
+              <div id="drop-zone" class="border border-dashed border-light-outline rounded-md bg-light-surface-container-low p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex flex-col gap-1">
+                  <p class="font-body text-body-md text-light-on-surface">Drag and drop one or more images here</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Supported formats: JPG, JPEG and PNG</p>
+                </div>
+                <label class="cursor-pointer inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-high transition-colors duration-state-change shrink-0">
+                  <span>Browse Files</span>
+                  <input id="file-input" type="file" accept=".jpg,.jpeg,.png" multiple class="sr-only">
+                </label>
+              </div>
+            </div>
+
+            
+            <div class="flex flex-col gap-2">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Selected Files</span>
+              <ul id="selected-files-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-md bg-light-surface-container-lowest"></ul>
+            </div>
+          </div>
+
+          
+          <div class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-title text-title-md text-light-on-surface">Detection Configuration</h2>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant px-2 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant">Model: YOLOv8n</span>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <label for="confidence-slider" class="font-label text-label-md text-light-on-surface"><span>Confidence Threshold</span></label>
+                  <span id="confidence-value" class="font-mono text-mono-sm text-light-primary tabular-nums">50%</span>
+                </div>
+                <input id="confidence-slider" type="range" min="0.10" max="1.00" step="0.05" value="0.50" class="w-full accent-light-primary cursor-pointer">
+                <div class="flex justify-between font-mono text-mono-sm text-light-on-surface-variant">
+                  <span>10%</span>
+                  <span>50%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-light-outline-variant">
+              <button id="run-detection-btn" type="button" class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">
+                <span>Run Detection</span>
+              </button>
+              <button id="clear-btn" type="button" class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        
+        <div id="status-banner" hidden role="status" class="flex items-center justify-between gap-4 px-4 py-3 rounded-md bg-success-container text-on-success-container border border-success">
+          <span id="status-banner-text" class="font-body text-body-md">Detection completed successfully.</span>
+          <div class="flex items-center gap-3 shrink-0">
+            
+            
+            
+            
+          </div>
+        </div>
+
+        
+        <section id="loading-state" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col items-center justify-center gap-2 text-center">
+          <p class="font-title text-title-md text-light-on-surface">Detecting objects...</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Running YOLOv8n inference on selected image.</p>
+        </section>
+
+        
+        <section id="empty-state" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col items-center justify-center gap-2 text-center">
+          <p class="font-title text-title-md text-light-on-surface">No objects detected at the selected confidence threshold.</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Lower the confidence threshold and run detection again.</p>
+        </section>
+
+        
+        <section id="error-state" hidden role="alert" class="bg-light-error-container border border-light-error rounded-lg p-6 flex flex-col gap-2">
+          <p class="font-title text-title-md text-light-on-error-container">Unable to load the detection model.</p>
+          <p class="font-body text-body-sm text-light-on-error-container">Verify that the YOLOv8n weights file is available and try running detection again.</p>
+        </section>
+
+        
+        <div id="results-container" hidden class="flex flex-col gap-6">
+          
+          <section aria-label="Detection Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-1">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Total Objects</p>
+              <p id="metric-total" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</p>
+            </article>
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-1">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Object Categories</p>
+              <p id="metric-categories" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</p>
+            </article>
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-1">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Average Confidence</p>
+              <p id="metric-confidence" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</p>
+            </article>
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-4 flex flex-col justify-between gap-1">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Processing Time</p>
+              <p id="metric-time" class="font-headline text-headline-lg text-light-on-surface tabular-nums">—</p>
+            </article>
+          </section>
+
+          
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-3">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Image Comparison</h2>
+              
+              <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Uploaded images"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-light-on-surface">Original Image</span>
+                <div class="border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
+                  <img id="original-preview-img" hidden alt="Original uploaded scene" class="w-full h-auto block">
+                </div>
+              </div>
+
+              
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-light-on-surface">Detection Result</span>
+                <div class="relative border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
+                  <img id="result-preview-img" hidden alt="Object detection result with bounding boxes" class="w-full h-auto block">
+                  <div id="bbox-overlay" class="absolute inset-0 pointer-events-none"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="flex flex-col gap-6">
+            
+            <div class="flex flex-col gap-3">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Category Counts</h2>
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                      <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Object Category</span></th>
+                      <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right"><span>Count</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="category-table-body" class="divide-y divide-light-outline-variant"></tbody>
+                </table>
+              </div>
+            </div>
+
+            
+            <div class="flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-headline text-headline-md text-light-on-surface">Detection Details</h2>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" class="export-action-btn px-3 py-1.5 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">
+                    <span>Download Detection Image</span>
+                  </button>
+                  <button type="button" class="export-action-btn px-3 py-1.5 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">
+                    <span>Export CSV</span>
+                  </button>
+                  <button type="button" class="export-action-btn px-3 py-1.5 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">
+                    <span>Export JSON</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                      <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>ID</span></th>
+                      <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant"><span>Object Name</span></th>
+                      <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right"><span>Confidence Score</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="details-table-body" class="divide-y divide-light-outline-variant"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>{% endblock %}{% block scripts %}<script src="{% static 'js/detection.js' %}"></script>{% endblock %}
