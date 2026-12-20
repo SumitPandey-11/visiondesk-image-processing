@@ -10,3 +10,10 @@ model_weights/
 .vscode/
 node_modules/
 .tmp/
+*.tmp
+*.bak
+*.old
+.pytest_cache/
+*.pt
+staticfiles/
+venv/

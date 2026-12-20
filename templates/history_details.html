@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% load static %}{% block content %}
-        
+
         <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div class="flex flex-col gap-2">
             <a href="{% url 'history' %}" class="font-label text-label-md text-light-primary hover:underline self-start">
@@ -16,7 +16,7 @@
           </div>
         </section>
 
-        
+
         <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="flex flex-col gap-1">
             <span class="font-label text-label-sm text-light-on-surface-variant">Operation Applied</span>
@@ -28,11 +28,11 @@
           </div>
           <div class="flex flex-col gap-1">
             <span class="font-label text-label-sm text-light-on-surface-variant">Dimensions &amp; Format</span>
-            <span class="font-mono text-mono-sm text-light-on-surface">{{ record.original_width }} x {{ record.original_height }} px | {{ record.original_format }} → {{ record.result_width }} x {{ record.result_height }} px | PNG</span>
+            <span class="font-mono text-mono-sm text-light-on-surface">{{ record.original_width }} x {{ record.original_height }} px | {{ record.original_format }} â†’ {{ record.result_width }} x {{ record.result_height }} px | PNG</span>
           </div>
         </section>
 
-        
+
         <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="flex flex-col gap-2">
             <span class="font-label text-label-md text-light-on-surface">Original Image</span>
@@ -45,13 +45,13 @@
             <span class="font-label text-label-md text-light-on-surface">Result Image</span>
             <div class="relative border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-low">
               <img src="{% url 'record_image' record.pk 'result' %}" alt="Detection result with bounding boxes" class="w-full h-auto block">
-              
+
             </div>
           </div>
         </section>
 
-        
-        <p class="text-body-md">Processing duration: {{ record.duration|floatformat:3 }} seconds{% if record.operation == 'detection' %} · Total objects: {{ record.object_count }} · Average confidence: {{ record.confidence_percent|default_if_none:'Unavailable' }}{% if record.average_confidence != None %}%{% endif %}{% endif %}</p>{% if record.operation == 'detection' %}<section class="flex flex-col gap-6">
+
+        <p class="text-body-md">Processing duration: {{ record.duration|floatformat:3 }} seconds{% if record.operation == 'detection' %} Â· Total objects: {{ record.object_count }} Â· Average confidence: {{ record.confidence_percent|default_if_none:'Unavailable' }}{% if record.average_confidence != None %}%{% endif %}{% endif %}</p>{% if record.operation == 'detection' %}<section class="flex flex-col gap-6">
           <div class="flex flex-col gap-3">
             <h2 class="font-headline text-headline-md text-light-on-surface">Category-Wise Counts</h2>
             <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-x-auto">

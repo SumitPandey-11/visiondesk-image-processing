@@ -55,13 +55,9 @@
     busy = true; run.disabled = clear.disabled = input.disabled = slider.disabled = true; renderFiles();
     VD.byId('loading-state').hidden = false; VD.byId('empty-state').hidden = true;
     VD.byId('results-container').hidden = true; banner.hidden = true;
-    const timer = setInterval(async () => {
-      try { const response = await fetch(app.dataset.modelUrl); const data = await response.json(); VD.byId('model-status-badge').textContent = data.status; } catch { /* Next request refreshes status. */ }
-    }, 1000);
     try {
       const data = new FormData(); files.forEach(item => data.append('images', item.file)); data.append('confidence', slider.value);
       const result = await VD.post(app.dataset.runUrl, data); records = result.records;
-      VD.byId('model-status-badge').textContent = result.model_status;
       const tabs = document.querySelector('[role=tablist]'); tabs.replaceChildren();
       records.forEach(record => {
         const tab = document.createElement('button'); tab.type = 'button'; tab.role = 'tab'; tab.className = 'image-tab-btn';
@@ -70,8 +66,7 @@
       if (records.length) show(records[0]);
       VD.message(banner, `${records.length} image(s) completed and saved to history.` + (result.errors.length ? ' ' + result.errors.join(' ') : ''), result.errors.length > 0);
     } catch (error) { VD.message(banner, error.message, true); }
-    finally { clearInterval(timer); busy = false; run.disabled = clear.disabled = input.disabled = slider.disabled = false; VD.byId('loading-state').hidden = true; renderFiles();
-      fetch(app.dataset.modelUrl).then(r => r.json()).then(data => { VD.byId('model-status-badge').textContent = data.status; }).catch(() => {});
+    finally { busy = false; run.disabled = clear.disabled = input.disabled = slider.disabled = false; VD.byId('loading-state').hidden = true; renderFiles();
     }
   });
   clear.addEventListener('click', () => {

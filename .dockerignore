@@ -1,0 +1,17 @@
+.git
+.venv
+venv
+node_modules
+.env
+.local-secret
+db.sqlite3
+media
+model_weights
+*.pt
+.tmp
+*.log
+**/__pycache__
+*.pyc
+staticfiles
+stitch_reference
+.vscode
